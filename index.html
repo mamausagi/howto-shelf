@@ -757,7 +757,7 @@ function startVideo(id, t){
   /* ファイルを直接開いていると、YouTubeは埋め込み再生を許可しない */
   if(APP_MODE === 'file'){
     showPlayFail('このアプリを<b>ファイルのまま開いている</b>ため、ここでは再生できません。<br>'
-      + 'デスクトップの <b>「ハウツー棚.command」</b> から開くと、そのまま再生できます。<br>'
+      + '公開版 <b>https://mamausagi.github.io/howto-shelf/</b> を開くと、そのまま再生できます。<br>'
       + '（メモ・場面メモ・ジャンル分けはこのままでも使えます）', 153, id, t);
     return;
   }
@@ -782,7 +782,7 @@ function onPlayerError(e){
     101: 'この動画は、作者が<b>外部サイトでの再生を許可していません</b>。YouTubeなら観られます。',
     150: 'この動画は、作者が<b>外部サイトでの再生を許可していません</b>。YouTubeなら観られます。',
     153: (APP_MODE === 'file')
-         ? 'このアプリを<b>ファイルのまま開いている</b>ため再生できません。デスクトップの <b>「ハウツー棚.command」</b> から開いてください。'
+         ? 'このアプリを<b>ファイルのまま開いている</b>ため再生できません。公開版 <b>https://mamausagi.github.io/howto-shelf/</b> を開いてください。'
          : 'YouTubeが、このページでの埋め込み再生を受け付けませんでした。「YouTubeで開く」をお試しください。'
   }[code] || 'この動画は、ここでは再生できませんでした。「YouTubeで開く」をお試しください。';
   showPlayFail(msg, code, currentId);
@@ -1185,10 +1185,9 @@ library = library.filter(v=>v && VID_RE.test(v.id));   /* 壊れたデータ・�
 if(APP_MODE === 'file'){
   const w = $('#fileWarn');
   w.innerHTML = '⚠️ <b>ファイルを直接開いています。</b>この開き方だと YouTube が埋め込み再生を拒否します（エラー153）。<br>'
-    + 'デスクトップの <b>「ハウツー棚.command」</b> をダブルクリックして開くと、そのまま再生できます'
-    + '（<code>http://localhost:8776</code> で開きます）。<br>'
+    + '<a href="https://mamausagi.github.io/howto-shelf/" style="color:inherit;font-weight:800">公開版をひらく → https://mamausagi.github.io/howto-shelf/</a><br>'
     + '<span style="opacity:.85">※ 棚・メモ・場面メモはこのままでも見られますが、<b>保存先が別あつかい</b>になるので、'
-    + '基本はランチャーから開いてください。</span>';
+    + '公開版に一本化してください（移すときは「バックアップを書き出す」→公開版で「読み込む」）。</span>';
   w.style.display = 'block';
 }
 $('#sortSel').value = prefs.sort;
