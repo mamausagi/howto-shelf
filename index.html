@@ -73,6 +73,7 @@ header{
 .chip.on{background:var(--accent); border-color:transparent; color:#fff}
 .chip.on .n{opacity:.9}
 .chip.ghost{border-style:dashed; opacity:.8}
+.chip.gadd{border-style:dashed; border-color:var(--accent); color:var(--accent); font-weight:700}
 
 /* ---------- filter row ---------- */
 .filters{display:flex; gap:8px; align-items:center; overflow-x:auto; padding:0 14px 10px; max-width:1280px; margin:0 auto; scrollbar-width:none}
@@ -530,6 +531,7 @@ textarea.inp{resize:vertical; min-height:88px; line-height:1.65}
     <div class="shead"><h3>使い方</h3><button class="closebtn" data-close="helpOv">✕</button></div>
     <div class="sbody" style="line-height:1.9;font-size:13.5px">
       <p style="margin-top:0"><b>1. 入れる</b><br>YouTubeアプリで「共有 → コピー」→ このアプリの ＋ を押して貼り付け。何本でもまとめて貼れます。</p>
+      <p><b>ジャンルを増やす</b><br>ジャンルの並びのいちばん右にある <b>「＋ ジャンル」</b> を押すと、その場で新しいジャンルを作れます（絵文字と名前を入れて保存）。順番の入れ替え・名前の変更もそこでできます。名前を変えると、中の動画も一緒についてきます。</p>
       <p><b>2. わかるようにする</b><br>動画を開いて「この動画でできること」に一言メモ。棚のカードにそのまま出るので、あとで中身が一目でわかります。</p>
       <p><b>3. すぐ観る</b><br>カードをタップでその場で再生。作業したい場面は「⏱ いまの場面」で記録しておくと、次からその秒数から再生できます。</p>
       <p><b>5. 作者から探す</b><br>上の <b>「📺 作者」</b> に切り替えると、よく観る作者が並びます。<b>「▶ 動画一覧をひらく」</b>でその人のYouTubeページ（同じ種類の動画がずらっと並ぶ場所）へ直接飛べます。<br>作者は動画を登録しなくても ＋ から単独で登録できます（チャンネルのURLでも、その人の動画のURLでもOK）。<b>取り込み先</b>を決めておけば、その人の新しい動画を貼ったとき自動で同じジャンルに入ります。<br>棚のカードのチャンネル名を押せば、その作者の動画だけを絞り込めます。</p>
@@ -550,7 +552,8 @@ const LIB_KEY  = 'howto.library.v1';
 const PREF_KEY = 'howto.prefs.v1';
 const ALL = '__all__';
 const DEFAULT_GENRES = [
-  {icon:'🍳', name:'料理・くらし'},
+  {icon:'🍳', name:'料理'},
+  {icon:'🏠', name:'くらし'},
   {icon:'🔨', name:'DIY・工作'},
   {icon:'🖨', name:'3Dプリント・Fusion'},
   {icon:'💻', name:'PC・アプリ・AI'},
@@ -568,6 +571,20 @@ let prefs   = load(PREF_KEY, {});
 if(!Array.isArray(prefs.genres) || !prefs.genres.length) prefs.genres = DEFAULT_GENRES.slice();
 prefs.sort = prefs.sort || 'added';
 if(!prefs.channels || typeof prefs.channels !== 'object' || Array.isArray(prefs.channels)) prefs.channels = {};
+
+/* 既に使っている棚にも反映する一度きりの移行: 「料理・くらし」→「料理」＋「くらし」を新設 */
+function migrateGenres(){
+  if((prefs.genreMigration||0) >= 2){ return; }
+  const i = prefs.genres.findIndex(g=>g.name === '料理・くらし');
+  if(i >= 0){
+    prefs.genres[i] = {icon:'🍳', name:'料理'};
+    library.forEach(v=>{ if(v.genre === '料理・くらし') v.genre = '料理'; });
+    Object.values(prefs.channels).forEach(c=>{ if(c.genre === '料理・くらし') c.genre = '料理'; });
+    if(!prefs.genres.some(g=>g.name === 'くらし')) prefs.genres.splice(i+1, 0, {icon:'🏠', name:'くらし'});
+  }
+  prefs.genreMigration = 2;
+  save(true);
+}
 
 let activeGenre = ALL;
 let activeChannel = null;   /* 「この作者だけ見る」中のチャンネル名 */
@@ -727,8 +744,10 @@ function renderChips(){
     html += '<button class="chip'+(activeGenre===g.name?' on':'')+(n?'':' ghost')+'" data-g="'+escapeHtml(g.name)+'">'
           + escapeHtml(g.icon)+' '+escapeHtml(g.name)+' <span class="n">'+n+'</span></button>';
   });
+  html += '<button class="chip gadd" data-gadd="1" title="ジャンルを追加・編集">＋ ジャンル</button>';
   el.innerHTML = html;
-  el.querySelectorAll('.chip').forEach(b=>b.onclick = ()=>{ activeGenre = b.dataset.g; renderChips(); render(); });
+  el.querySelectorAll('.chip[data-g]').forEach(b=>b.onclick = ()=>{ activeGenre = b.dataset.g; renderChips(); render(); });
+  const ga = el.querySelector('[data-gadd]'); if(ga) ga.onclick = ()=>openGenres(true);
   const on = el.querySelector('.chip.on'); if(on) on.scrollIntoView({block:'nearest', inline:'nearest'});
 }
 
@@ -1181,9 +1200,15 @@ function deleteChannel(){
 }
 
 /* ===================== ジャンル編集 ===================== */
-function openGenres(){
-  renderGenreRows(prefs.genres.map(g=>({icon:g.icon, name:g.name, orig:g.name})));
+function openGenres(addNew){
+  const rows = prefs.genres.map(g=>({icon:g.icon, name:g.name, orig:g.name}));
+  if(addNew) rows.push({icon:'📁', name:'', orig:''});
+  renderGenreRows(rows);
   $('#genOv').classList.add('show');
+  if(addNew) setTimeout(()=>{
+    const last = [...document.querySelectorAll('#genRows .grow .nm')].pop();
+    if(last){ last.focus(); last.scrollIntoView({block:'nearest'}); }
+  }, 80);
 }
 function currentRows(){
   return [...document.querySelectorAll('#genRows .grow')].map(r=>({
@@ -1224,14 +1249,18 @@ function saveGenres(){
   if(!rows.length){ toast('ジャンル名を入れてください'); return; }
   const names = rows.map(g=>g.name);
   if(new Set(names).size !== names.length){ toast('同じ名前のジャンルがあります'); return; }
-  /* 改名に追従して動画も移す */
+  /* 改名に追従して動画も、作者の「取り込み先」も移す */
   rows.forEach(g=>{
-    if(g.orig && g.orig !== g.name) library.forEach(v=>{ if(v.genre === g.orig) v.genre = g.name; });
+    if(g.orig && g.orig !== g.name){
+      library.forEach(v=>{ if(v.genre === g.orig) v.genre = g.name; });
+      Object.values(prefs.channels).forEach(c=>{ if(c.genre === g.orig) c.genre = g.name; });
+    }
   });
   prefs.genres = rows.map(g=>({icon:g.icon, name:g.name}));
   /* 消えたジャンルの動画は最後のジャンルへ退避 */
   const fallback = prefs.genres[prefs.genres.length-1].name;
   library.forEach(v=>{ if(!names.includes(v.genre)) v.genre = fallback; });
+  Object.values(prefs.channels).forEach(c=>{ if(c.genre && !names.includes(c.genre)) c.genre = ''; });
   if(!names.includes(activeGenre)) activeGenre = ALL;
   save(true); renderChips(); render();
   $('#genOv').classList.remove('show');
@@ -1379,6 +1408,7 @@ document.addEventListener('keydown', e=>{
 
 /* ===================== 起動 ===================== */
 library = library.filter(v=>v && VID_RE.test(v.id));   /* 壊れたデータ・注入対策 */
+migrateGenres();
 if(APP_MODE === 'file'){
   const w = $('#fileWarn');
   w.innerHTML = '⚠️ <b>ファイルを直接開いています。</b>この開き方だと YouTube が埋め込み再生を拒否します（エラー153）。<br>'

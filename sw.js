@@ -1,5 +1,5 @@
 /* ハウツー棚 service worker — アプリシェルのみキャッシュ（再生はYouTubeのストリーミングなので対象外） */
-const CACHE = 'howto-shelf-v4';
+const CACHE = 'howto-shelf-v5';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
