@@ -48,7 +48,7 @@ header{
   background:linear-gradient(150deg,var(--accent),#e0a45f); color:#fff; box-shadow:var(--shadow);
 }
 .search{
-  flex:1; min-width:0; display:flex; align-items:center; gap:8px; background:var(--panel);
+  flex:1 1 120px; min-width:110px; display:flex; align-items:center; gap:8px; background:var(--panel);
   border:1px solid var(--line); border-radius:999px; padding:7px 14px; box-shadow:var(--shadow);
 }
 .search input{flex:1;min-width:0;border:none;background:none;outline:none}
@@ -247,6 +247,43 @@ textarea.inp{resize:vertical; min-height:88px; line-height:1.65}
 .pfail p{margin:0; font-size:13.5px; line-height:1.8; max-width:440px; color:#ded5c9}
 .pfail .code{font-size:11.5px; color:#9c9287}
 
+/* ビュー切替 */
+.viewtabs{display:flex; gap:4px; background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:3px; flex:none}
+.viewtabs button{padding:5px 12px; border-radius:8px; font-size:13px; font-weight:700; color:var(--sub); white-space:nowrap}
+.viewtabs button.on{background:var(--accent); color:#fff}
+
+/* 作者カード */
+.chancard{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+  padding:14px; display:flex; flex-direction:column; gap:10px;
+}
+.chancard.fav{border-color:var(--accent)}
+.chtop{display:flex; align-items:center; gap:11px}
+.chav{
+  width:46px;height:46px;border-radius:50%; flex:none; display:grid; place-items:center;
+  font-size:19px; font-weight:800; color:#fff; background:linear-gradient(150deg,var(--accent),#e0a45f);
+}
+.chname{flex:1; min-width:0}
+.chname .n{font-weight:800; font-size:15px; line-height:1.35; overflow:hidden;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:break-word}
+.chname .s{font-size:11.5px; color:var(--sub); font-weight:700}
+.chfav{font-size:19px; color:var(--sub); flex:none; padding:2px 4px}
+.chfav.on{color:var(--star)}
+.chnote{
+  font-size:12.5px; color:var(--ink); opacity:.85; background:var(--panel2); border-left:3px solid var(--accent);
+  border-radius:0 7px 7px 0; padding:5px 8px;
+}
+.chbtns{display:flex; gap:7px; flex-wrap:wrap}
+.chbtns .b{
+  display:inline-flex; align-items:center; gap:5px; padding:7px 12px; border-radius:9px; font-size:12.5px;
+  font-weight:700; background:var(--panel2); border:1px solid var(--line); color:var(--ink); text-decoration:none;
+}
+.chbtns .b.pri{background:var(--accent); color:#fff; border-color:transparent}
+.chfoot{display:flex; align-items:center; gap:7px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:9px}
+.chfoot .lbl{font-size:11.5px; color:var(--sub); font-weight:700}
+.chfoot select{font-size:12px; padding:4px 7px; border-radius:8px; background:var(--panel2); border:1px solid var(--line); max-width:150px}
+.chfoot .mini{font-size:12px; color:var(--sub); padding:4px 8px; border-radius:8px; border:1px solid var(--line); background:var(--panel2)}
+
 /* チャンネル一覧 */
 .chanlist{display:flex; flex-direction:column; gap:8px; margin-top:12px; max-height:52vh; overflow:auto}
 .chanrow{background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:9px 11px}
@@ -293,6 +330,16 @@ textarea.inp{resize:vertical; min-height:88px; line-height:1.65}
 .menu button:hover{background:var(--panel2)}
 .menu hr{border:none; border-top:1px solid var(--line); margin:5px 2px}
 .bkbadge{position:absolute; right:2px; top:2px; width:8px;height:8px;border-radius:50%;background:#e04b3a}
+/* 幅が狭いときはビュー切替を2段目に落として、検索欄が潰れないようにする */
+@media (max-width:700px){
+  .hbar{flex-wrap:wrap}
+  .viewtabs{order:5; width:100%; justify-content:center; margin-top:2px}
+  .viewtabs button{flex:1}
+}
+@media (max-width:560px){ .brand .bname{display:none} }
+/* 作者カードは幅が要るので、動画カードより広めの最小幅で並べる */
+.grid.chan{grid-template-columns:repeat(auto-fill,minmax(268px,1fr))}
+
 @media (max-width:520px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px}
   .ctitle{font-size:13px}
@@ -312,6 +359,10 @@ textarea.inp{resize:vertical; min-height:88px; line-height:1.65}
     <div class="search">
       <span class="ic">🔍</span>
       <input id="q" type="search" placeholder="タイトル・メモ・タグで探す" autocomplete="off">
+    </div>
+    <div class="viewtabs" id="viewTabs">
+      <button data-v="videos" class="on">🎬 動画</button>
+      <button data-v="channels">📺 作者</button>
     </div>
     <button class="iconbtn" id="menuBtn" title="メニュー">⋯<span class="bkbadge" id="bkBadge" style="display:none"></span></button>
     <button class="iconbtn addbtn" id="addBtn" title="動画を追加">＋</button>
@@ -334,7 +385,8 @@ textarea.inp{resize:vertical; min-height:88px; line-height:1.65}
     </select>
   </div>
   <div class="menu" id="menu">
-    <button data-a="chans">📺 チャンネル（作者）</button>
+    <button data-a="chans">📺 作者の一覧をひらく</button>
+    <button data-a="chanadd">➕ お気に入りの作者を登録</button>
     <button data-a="genres">🗂 ジャンルを編集</button>
     <button data-a="import">📥 まとめて取り込み（URL / CSV）</button>
     <hr>
@@ -392,7 +444,8 @@ textarea.inp{resize:vertical; min-height:88px; line-height:1.65}
       <div class="chan">
         <span id="pChan"></span>
         <button class="chanstar" id="pChanFav" title="この作者をお気に入りにする">☆</button>
-        <button class="chanstar" id="pChanOnly" title="この作者の動画だけ見る">この作者の動画</button>
+        <button class="chanstar" id="pChanOnly" title="棚にあるこの作者の動画だけ見る">棚のこの作者</button>
+        <a class="chanstar" id="pChanPage" target="_blank" rel="noopener" title="YouTubeでこの作者の動画一覧を開く">作者のページ ↗</a>
       </div>
     </div>
     <div class="prow">
@@ -430,17 +483,28 @@ textarea.inp{resize:vertical; min-height:88px; line-height:1.65}
   </div>
 </div>
 
-<!-- ===== チャンネル（作者） ===== -->
-<div class="overlay" id="chanOv">
+<!-- ===== 作者を追加 / 編集 ===== -->
+<div class="overlay" id="chanAddOv">
   <div class="sheet">
-    <div class="shead"><h3>📺 チャンネル（作者）</h3><button class="closebtn" data-close="chanOv">✕</button></div>
+    <div class="shead"><h3 id="chanAddTitle">お気に入りの作者を登録</h3><button class="closebtn" data-close="chanAddOv">✕</button></div>
     <div class="sbody">
-      <input class="inp" id="chanQ" placeholder="チャンネル名でしぼり込み" autocomplete="off">
-      <div class="chanlist" id="chanList"></div>
-      <div class="hint">★を付けた作者は、上の「📺 お気に入りの作者」でまとめて絞り込めます。<br>
-      <b>取り込み先</b>を決めておくと、その作者の動画を追加したとき自動でそのジャンルに入ります。</div>
+      <label class="fl">チャンネルのURL</label>
+      <input class="inp" id="caUrl" placeholder="https://www.youtube.com/@xxxxx" autocomplete="off">
+      <div class="hint">YouTubeでその人のページを開いて「共有 → コピー」でOK。<br>
+      <b>動画のURLでもかまいません</b>（その動画の作者を調べて登録します）。</div>
+      <label class="fl">表示する名前</label>
+      <input class="inp" id="caName" placeholder="例）〇〇工房" autocomplete="off">
+      <label class="fl">この人の動画を入れるジャンル</label>
+      <select class="inp" id="caGenre"></select>
+      <div class="hint">決めておくと、この人の動画を貼ったとき自動でそのジャンルに入ります。</div>
+      <label class="fl">メモ（任意）</label>
+      <input class="inp" id="caNote" placeholder="例）道具の使い方の説明がていねい">
     </div>
-    <div class="sfoot"><button class="btn" data-close="chanOv">とじる</button></div>
+    <div class="sfoot">
+      <button class="btn danger" id="caDel" style="display:none">この作者を消す</button>
+      <button class="btn sub" data-close="chanAddOv">とじる</button>
+      <button class="btn" id="caSave">保存</button>
+    </div>
   </div>
 </div>
 
@@ -468,7 +532,7 @@ textarea.inp{resize:vertical; min-height:88px; line-height:1.65}
       <p style="margin-top:0"><b>1. 入れる</b><br>YouTubeアプリで「共有 → コピー」→ このアプリの ＋ を押して貼り付け。何本でもまとめて貼れます。</p>
       <p><b>2. わかるようにする</b><br>動画を開いて「この動画でできること」に一言メモ。棚のカードにそのまま出るので、あとで中身が一目でわかります。</p>
       <p><b>3. すぐ観る</b><br>カードをタップでその場で再生。作業したい場面は「⏱ いまの場面」で記録しておくと、次からその秒数から再生できます。</p>
-      <p><b>おまけ・お気に入りの作者</b><br>カードのチャンネル名を押すと、その作者の動画だけが並びます。よく観る作者は ⋯ →「📺 チャンネル（作者）」で★を付けておくと、「📺 お気に入りの作者」でまとめて呼び出せます。<b>取り込み先</b>を決めておけば、その人の新しい動画を貼ったとき自動で同じジャンルに入ります。</p>
+      <p><b>5. 作者から探す</b><br>上の <b>「📺 作者」</b> に切り替えると、よく観る作者が並びます。<b>「▶ 動画一覧をひらく」</b>でその人のYouTubeページ（同じ種類の動画がずらっと並ぶ場所）へ直接飛べます。<br>作者は動画を登録しなくても ＋ から単独で登録できます（チャンネルのURLでも、その人の動画のURLでもOK）。<b>取り込み先</b>を決めておけば、その人の新しい動画を貼ったとき自動で同じジャンルに入ります。<br>棚のカードのチャンネル名を押せば、その作者の動画だけを絞り込めます。</p>
       <p><b>4. 守る</b><br>データはこの端末のブラウザ内だけに保存されます。ときどき「バックアップを書き出す」でファイルに残してください（別の端末へ移すときも同じ方法）。</p>
       <p style="color:var(--sub);font-size:12.5px">※ 再生はYouTubeのストリーミングなので、オフラインでは観られません（棚と メモ はオフラインでも見られます）。</p>
     </div>
@@ -507,6 +571,7 @@ if(!prefs.channels || typeof prefs.channels !== 'object' || Array.isArray(prefs.
 
 let activeGenre = ALL;
 let activeChannel = null;   /* 「この作者だけ見る」中のチャンネル名 */
+let viewMode = 'videos';    /* 'videos' = 動画の棚 / 'channels' = 作者の一覧 */
 let activeFilters = new Set();
 let keyword = '';
 let currentId = null;      /* 再生中の動画（プレーヤーで開いている動画） */
@@ -579,6 +644,26 @@ function chanUrl(name){
   if(v) return v.channelUrl;
   return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name);
 }
+/* チャンネルのURLを解釈して {url, name} を返す。動画URLならnullを返す（あとでoEmbedに回す） */
+function parseChannelUrl(text){
+  const t = String(text).trim();
+  let m = t.match(/youtube\.com\/(@[\w.\-]+)/i);
+  if(m) return { url:'https://www.youtube.com/'+m[1], name:m[1].slice(1) };
+  m = t.match(/youtube\.com\/channel\/(UC[\w-]{20,})/i);
+  if(m) return { url:'https://www.youtube.com/channel/'+m[1], name:'' };
+  m = t.match(/youtube\.com\/(?:c|user)\/([\w.\-]+)/i);
+  if(m) return { url:'https://www.youtube.com/'+(t.includes('/user/')?'user/':'c/')+m[1], name:m[1] };
+  m = t.match(/^@([\w.\-]+)$/);
+  if(m) return { url:'https://www.youtube.com/@'+m[1], name:m[1] };
+  return null;
+}
+/* その作者の「動画一覧」ページ。チャンネルURLが判っているときだけ /videos を付ける */
+function chanVideosUrl(name){
+  const u = chanUrl(name);
+  return /youtube\.com\/(@|channel\/|c\/|user\/)/i.test(u) ? u.replace(/\/+$/,'') + '/videos' : u;
+}
+function chanHasPage(name){ return /youtube\.com\/(@|channel\/|c\/|user\/)/i.test(chanUrl(name)); }
+
 function channelStats(){
   const map = new Map();
   library.forEach(v=>{
@@ -594,7 +679,7 @@ function channelStats(){
 function showChannel(name){
   activeChannel = name;
   activeGenre = ALL;
-  $('#chanOv').classList.remove('show');
+  if(viewMode !== 'videos'){ keyword=''; $('#q').value=''; switchView('videos'); }
   renderChips(); render();
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -674,7 +759,9 @@ function visible(){
 }
 
 function render(){
+  if(viewMode === 'channels'){ renderChannelView(); return; }
   const list = visible(), grid = $('#grid'), box = $('#emptyBox');
+  grid.classList.remove('chan');
   $('#count').innerHTML = library.length
     ? (list.length + ' 本' + (list.length!==library.length ? '（全 '+library.length+' 本中）' : ''))
       + (activeChannel ? '<span class="nowchan">📺 ' + escapeHtml(activeChannel)
@@ -724,6 +811,15 @@ function render(){
     };
   });
 }
+function switchView(v){
+  viewMode = v;
+  document.querySelectorAll('#viewTabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  $('#chips').style.display    = (v==='videos') ? '' : 'none';
+  $('#filters').style.display  = (v==='videos') ? '' : 'none';
+  $('#q').placeholder = (v==='videos') ? 'タイトル・メモ・タグで探す' : '作者の名前で探す';
+  render();
+}
+
 function clearFilters(){
   activeFilters.clear(); keyword=''; activeGenre=ALL; activeChannel=null; $('#q').value='';
   document.querySelectorAll('.fchip').forEach(b=>b.classList.remove('on'));
@@ -820,12 +916,15 @@ function closePlayer(){
 function syncChanBtns(){
   const v = byId(currentId); if(!v) return;
   const has = !!v.channel;
-  const fb = $('#pChanFav'), ob = $('#pChanOnly');
-  fb.style.display = ob.style.display = has ? '' : 'none';
+  const fb = $('#pChanFav'), ob = $('#pChanOnly'), pg0 = $('#pChanPage');
+  fb.style.display = ob.style.display = pg0.style.display = has ? '' : 'none';
   if(!has) return;
   const on = isFavChan(v.channel);
   fb.textContent = on ? '★ お気に入りの作者' : '☆ この作者をお気に入り';
   fb.classList.toggle('on', on);
+  const pg = $('#pChanPage');
+  pg.href = chanVideosUrl(v.channel);
+  pg.textContent = chanHasPage(v.channel) ? '作者の動画一覧 ↗' : 'YouTubeで作者を探す ↗';
 }
 function syncPlayerBtns(){
   const v = byId(currentId); if(!v) return;
@@ -945,48 +1044,140 @@ async function runImport(){
   toast(okCount + ' 本を追加しました');
 }
 
-/* ===================== チャンネル（作者） ===================== */
-function openChannels(){
-  $('#chanQ').value = '';
-  renderChannels();
-  $('#chanOv').classList.add('show');
-}
-function renderChannels(){
-  const kw = $('#chanQ').value.trim().toLowerCase();
+/* ===================== 作者（チャンネル） ===================== */
+function openChannels(){ switchView('channels'); }
+
+function renderChannelView(){
+  const grid = $('#grid'), box = $('#emptyBox');
+  grid.classList.add('chan');
+  const kw = keyword.toLowerCase();
   let rows = channelStats();
-  if(kw) rows = rows.filter(r=>r.name.toLowerCase().includes(kw));
-  const el = $('#chanList');
+  if(kw) rows = rows.filter(r=>r.name.toLowerCase().includes(kw)
+    || ((chanInfo(r.name)||{}).note||'').toLowerCase().includes(kw));
+
+  $('#count').innerHTML = rows.length ? (rows.length + ' 人') : '';
   if(!rows.length){
-    el.innerHTML = '<div class="emptyline">'+(library.length ? '見つかりませんでした。' : 'まだ動画がありません。動画を追加すると、ここに作者が並びます。')+'</div>';
+    grid.innerHTML = '';
+    box.innerHTML = '<div class="empty"><div class="big">📺</div><h2>'
+      + (channelStats().length ? '見つかりませんでした' : 'まだ作者がいません')
+      + '</h2><p>よく観る作者を登録しておくと、<b>その人の動画一覧ページ</b>にここから直接飛べます。<br>'
+      + '動画を登録すると、その作者も自動でここに並びます。</p>'
+      + '<button class="btn" onclick="openChannelAdd()">＋ お気に入りの作者を登録</button></div>';
     return;
   }
+  box.innerHTML = '';
   const opts = g => '<option value="">（そのつど選ぶ）</option>' +
     prefs.genres.map(x=>'<option value="'+escapeHtml(x.name)+'"'+(x.name===g?' selected':'')+'>'+escapeHtml(x.icon+' '+x.name)+'</option>').join('');
-  el.innerHTML = rows.map(r=>{
+
+  grid.innerHTML = rows.map(r=>{
     const info = chanInfo(r.name) || {};
-    return '<div class="chanrow'+(r.fav?' fav':'')+'">'
-      + '<div class="chanhead">'
-      +   '<button class="cs'+(r.fav?' on':'')+'" data-favchan="'+escapeHtml(r.name)+'" title="お気に入りの作者">'+(r.fav?'★':'☆')+'</button>'
-      +   '<button class="cn" data-only="'+escapeHtml(r.name)+'">'+escapeHtml(r.name)+'</button>'
-      +   '<span class="cc">'+r.count+'本</span>'
+    const hasPage = chanHasPage(r.name);
+    return '<div class="chancard'+(r.fav?' fav':'')+'">'
+      + '<div class="chtop">'
+      +   '<div class="chav">'+escapeHtml([...r.name][0] || '📺')+'</div>'
+      +   '<div class="chname"><div class="n">'+escapeHtml(r.name)+'</div>'
+      +     '<div class="s">棚に '+r.count+' 本'+(info.genre?' ・ '+escapeHtml(info.genre)+'へ':'')+'</div></div>'
+      +   '<button class="chfav'+(r.fav?' on':'')+'" data-favchan="'+escapeHtml(r.name)+'" title="お気に入りの作者">'+(r.fav?'★':'☆')+'</button>'
       + '</div>'
-      + '<div class="chanact">'
-      +   '<button class="mini" data-only="'+escapeHtml(r.name)+'">この作者の動画を見る</button>'
-      +   '<a class="mini" href="'+escapeHtml(chanUrl(r.name))+'" target="_blank" rel="noopener">YouTubeで開く ↗</a>'
+      + (info.note ? '<div class="chnote">'+escapeHtml(info.note)+'</div>' : '')
+      + '<div class="chbtns">'
+      +   '<a class="b pri" href="'+escapeHtml(chanVideosUrl(r.name))+'" target="_blank" rel="noopener">'
+      +     (hasPage ? '▶ 動画一覧をひらく ↗' : '🔍 YouTubeで探す ↗') + '</a>'
+      +   (hasPage ? '<a class="b" href="'+escapeHtml(chanUrl(r.name))+'" target="_blank" rel="noopener">チャンネル ↗</a>' : '')
+      +   (r.count ? '<button class="b" data-only="'+escapeHtml(r.name)+'">棚のこの人（'+r.count+'）</button>' : '')
+      + '</div>'
+      + '<div class="chfoot">'
       +   '<span class="lbl">取り込み先</span>'
       +   '<select data-cgenre="'+escapeHtml(r.name)+'">'+opts(info.genre||'')+'</select>'
+      +   '<span class="spacer" style="flex:1"></span>'
+      +   '<button class="mini" data-cedit="'+escapeHtml(r.name)+'">編集</button>'
       + '</div></div>';
   }).join('');
-  el.querySelectorAll('[data-favchan]').forEach(b=>b.onclick = ()=>{ toggleFavChan(b.dataset.favchan); renderChannels(); render(); });
-  el.querySelectorAll('[data-only]').forEach(b=>b.onclick = ()=>showChannel(b.dataset.only));
-  el.querySelectorAll('[data-cgenre]').forEach(sel=>sel.onchange = ()=>{
+
+  grid.querySelectorAll('[data-favchan]').forEach(b=>b.onclick = ()=>{ toggleFavChan(b.dataset.favchan); render(); });
+  grid.querySelectorAll('[data-only]').forEach(b=>b.onclick = ()=>showChannel(b.dataset.only));
+  grid.querySelectorAll('[data-cedit]').forEach(b=>b.onclick = ()=>openChannelAdd(b.dataset.cedit));
+  grid.querySelectorAll('[data-cgenre]').forEach(sel=>sel.onchange = ()=>{
     const n = sel.dataset.cgenre;
-    const c = prefs.channels[n] || (prefs.channels[n] = {fav:false, genre:'', url:''});
+    const c = prefs.channels[n] || (prefs.channels[n] = {fav:false, genre:'', url:'', note:''});
     c.genre = sel.value;
     if(!c.url){ const v = library.find(v=>v.channel===n && v.channelUrl); if(v) c.url = v.channelUrl; }
-    save(true);
+    save(true); render();
     toast(sel.value ? n + ' の動画は「' + sel.value + '」に入れます' : n + ' の取り込み先をやめました');
   });
+}
+
+/* ---- 作者の登録・編集 ---- */
+let editingChan = null;
+function openChannelAdd(name){
+  editingChan = name || null;
+  const info = name ? (chanInfo(name) || {}) : {};
+  $('#chanAddTitle').textContent = name ? '作者の設定' : 'お気に入りの作者を登録';
+  $('#caUrl').value  = info.url || '';
+  $('#caName').value = name || '';
+  $('#caNote').value = info.note || '';
+  $('#caGenre').innerHTML = '<option value="">（そのつど選ぶ）</option>' +
+    prefs.genres.map(x=>'<option value="'+escapeHtml(x.name)+'"'+(x.name===(info.genre||'')?' selected':'')+'>'+escapeHtml(x.icon+' '+x.name)+'</option>').join('');
+  const del = $('#caDel');
+  const used = name ? library.some(v=>v.channel===name) : false;
+  del.style.display = (name && !used) ? '' : 'none';
+  $('#chanAddOv').classList.add('show');
+  setTimeout(()=>$(name ? '#caNote' : '#caUrl').focus(), 80);
+}
+/* URL欄から名前を自動で埋める（チャンネルURL / 動画URL どちらでも） */
+async function fillFromUrl(){
+  const raw = $('#caUrl').value.trim();
+  if(!raw) return;
+  const c = parseChannelUrl(raw);
+  if(c){
+    if(c.name && !$('#caName').value.trim()) $('#caName').value = c.name;
+    return;
+  }
+  const ids = extractIds(raw);
+  if(!ids.length) return;
+  toast('動画から作者を調べています…');
+  const meta = await fetchMeta(ids[0]);
+  if(meta && meta.channel){
+    $('#caName').value = meta.channel;
+    if(meta.channelUrl) $('#caUrl').value = meta.channelUrl;
+    toast(meta.channel + ' が見つかりました');
+  }else{
+    toast('作者を調べられませんでした。名前を手で入れてください');
+  }
+}
+function saveChannel(){
+  const name = $('#caName').value.trim();
+  if(!name){ toast('名前を入れてください'); return; }
+  const parsed = parseChannelUrl($('#caUrl').value.trim());
+  const url = parsed ? parsed.url : ($('#caUrl').value.trim() || '');
+  if(editingChan && editingChan !== name){
+    /* 改名: 棚の動画も追従させる */
+    const old = prefs.channels[editingChan] || {};
+    delete prefs.channels[editingChan];
+    prefs.channels[name] = Object.assign({fav:false, genre:'', url:'', note:''}, old);
+    library.forEach(v=>{ if(v.channel === editingChan) v.channel = name; });
+    if(activeChannel === editingChan) activeChannel = name;
+  }
+  const c = prefs.channels[name] || (prefs.channels[name] = {fav:false, genre:'', url:'', note:''});
+  if(!editingChan) c.fav = true;              /* 手で登録した作者は最初からお気に入り */
+  c.url   = url || c.url || '';
+  c.genre = $('#caGenre').value;
+  c.note  = $('#caNote').value.trim();
+  save(true);
+  $('#chanAddOv').classList.remove('show');
+  if(viewMode !== 'channels') switchView('channels'); else render();
+  toast(editingChan ? name + ' を更新しました' : name + ' を登録しました');
+  editingChan = null;
+}
+function deleteChannel(){
+  if(!editingChan) return;
+  if(library.some(v=>v.channel===editingChan)){ toast('この作者の動画が棚にあるので消せません'); return; }
+  if(!confirm('「'+editingChan+'」を作者の一覧から消します。よろしいですか？')) return;
+  delete prefs.channels[editingChan];
+  save(true);
+  $('#chanAddOv').classList.remove('show');
+  editingChan = null; render();
+  toast('消しました');
 }
 
 /* ===================== ジャンル編集 ===================== */
@@ -1099,11 +1290,13 @@ function importJson(file){
 }
 
 /* ===================== イベント ===================== */
-$('#addBtn').onclick = openAdd;
-$('#fab').onclick = openAdd;
+function primaryAdd(){ viewMode === 'channels' ? openChannelAdd() : openAdd(); }
+$('#addBtn').onclick = primaryAdd;
+$('#fab').onclick = primaryAdd;
 $('#addGo').onclick = runImport;
 
 $('#q').addEventListener('input', e=>{ keyword = e.target.value.trim(); render(); });
+document.querySelectorAll('#viewTabs button').forEach(b=>b.onclick = ()=>switchView(b.dataset.v));
 $('#sortSel').addEventListener('change', e=>{ prefs.sort = e.target.value; save(false); render(); });
 document.querySelectorAll('.fchip').forEach(b=>b.onclick = ()=>{
   const f = b.dataset.f;
@@ -1123,6 +1316,7 @@ menu.querySelectorAll('button').forEach(b=>b.onclick = ()=>{
   menu.classList.remove('show');
   const a = b.dataset.a;
   if(a==='chans')   openChannels();
+  if(a==='chanadd') openChannelAdd();
   if(a==='genres')  openGenres();
   if(a==='import')  openAdd();
   if(a==='export')  exportJson();
@@ -1130,7 +1324,10 @@ menu.querySelectorAll('button').forEach(b=>b.onclick = ()=>{
   if(a==='help')    $('#helpOv').classList.add('show');
 });
 $('#fileIn').addEventListener('change', e=>{ if(e.target.files[0]) importJson(e.target.files[0]); e.target.value=''; });
-$('#chanQ').addEventListener('input', renderChannels);
+$('#caUrl').addEventListener('change', fillFromUrl);
+$('#caUrl').addEventListener('blur', fillFromUrl);
+$('#caSave').onclick = saveChannel;
+$('#caDel').onclick = deleteChannel;
 $('#pChanFav').onclick = ()=>{ const v = byId(currentId); if(!v||!v.channel) return; toggleFavChan(v.channel); syncChanBtns(); render(); };
 $('#pChanOnly').onclick = ()=>{ const v = byId(currentId); if(!v||!v.channel) return; const n = v.channel; closePlayer(); showChannel(n); };
 $('#genAdd').onclick = ()=>{ const r = currentRows(); r.push({icon:'📁', name:'', orig:''}); renderGenreRows(r); };
