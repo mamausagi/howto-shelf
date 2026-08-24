@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>ハウツー棚</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#f7f5f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ハウツー棚">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{
+  --bg:#f7f5f0; --panel:#ffffff; --panel2:#fbfaf7; --line:#e4dfd4;
+  --ink:#2c2a26; --sub:#7c766c; --accent:#c2622d; --accent-soft:#fdefe4;
+  --ok:#3f7a52; --star:#e0a01e; --shadow:0 1px 2px rgba(44,42,38,.06),0 8px 24px rgba(44,42,38,.07);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16151a; --panel:#201f26; --panel2:#1a1920; --line:#332f3a;
+    --ink:#ece8e2; --sub:#9c958c; --accent:#e78a4d; --accent-soft:#33241a;
+    --ok:#69b585; --star:#e8b93f; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+
+/* ---------- header ---------- */
+header{
+  position:sticky; top:0; z-index:40; background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:saturate(180%) blur(12px); -webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line); padding-top:env(safe-area-inset-top);
+}
+.hbar{display:flex; align-items:center; gap:10px; padding:10px 14px 8px; max-width:1280px; margin:0 auto}
+.brand{display:flex; align-items:center; gap:8px; font-weight:800; letter-spacing:.02em; font-size:17px; white-space:nowrap}
+.brand .logo{
+  width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;
+  background:linear-gradient(150deg,var(--accent),#e0a45f); color:#fff; box-shadow:var(--shadow);
+}
+.search{
+  flex:1; min-width:0; display:flex; align-items:center; gap:8px; background:var(--panel);
+  border:1px solid var(--line); border-radius:999px; padding:7px 14px; box-shadow:var(--shadow);
+}
+.search input{flex:1;min-width:0;border:none;background:none;outline:none}
+.search .ic{color:var(--sub); font-size:14px}
+.iconbtn{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:17px;
+  background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); flex:none;
+}
+.iconbtn:active{transform:scale(.94)}
+.addbtn{background:var(--accent); color:#fff; border-color:transparent; font-weight:700}
+.chips{
+  display:flex; gap:8px; overflow-x:auto; padding:2px 14px 11px; max-width:1280px; margin:0 auto;
+  scrollbar-width:none;
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none; display:flex; align-items:center; gap:6px; padding:6px 13px; border-radius:999px;
+  background:var(--panel); border:1px solid var(--line); font-size:13.5px; font-weight:600; color:var(--sub);
+  white-space:nowrap;
+}
+.chip .n{font-size:11.5px; opacity:.75; font-weight:700}
+.chip.on{background:var(--accent); border-color:transparent; color:#fff}
+.chip.on .n{opacity:.9}
+.chip.ghost{border-style:dashed; opacity:.8}
+
+/* ---------- filter row ---------- */
+.filters{display:flex; gap:8px; align-items:center; overflow-x:auto; padding:0 14px 10px; max-width:1280px; margin:0 auto; scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fchip{
+  flex:none; padding:4px 11px; border-radius:8px; font-size:12.5px; font-weight:600;
+  border:1px solid var(--line); background:var(--panel2); color:var(--sub);
+}
+.fchip.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+.spacer{flex:1}
+.sortsel{
+  flex:none; border:1px solid var(--line); background:var(--panel2); color:var(--sub);
+  border-radius:8px; padding:4px 8px; font-size:12.5px; font-weight:600;
+}
+
+/* ---------- grid ---------- */
+main{max-width:1280px; margin:0 auto; padding:14px 14px 90px}
+.count{font-size:12.5px; color:var(--sub); margin:0 2px 10px; font-weight:600}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(255px,1fr)); gap:16px}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column; text-align:left;
+  transition:transform .12s ease, box-shadow .12s ease; position:relative; padding:0;
+}
+.card:active{transform:scale(.985)}
+@media (hover:hover){ .card:hover{transform:translateY(-2px); box-shadow:0 6px 14px rgba(44,42,38,.1),0 16px 36px rgba(44,42,38,.1)} }
+.thumbwrap{position:relative; aspect-ratio:16/9; background:#000; overflow:hidden}
+.thumbwrap img{width:100%;height:100%;object-fit:cover;display:block}
+.playmask{
+  position:absolute; inset:0; display:grid; place-items:center;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.45) 100%); opacity:0; transition:opacity .15s;
+}
+@media (hover:hover){ .card:hover .playmask{opacity:1} }
+.playmask span{
+  width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.94);color:#c2622d;
+  display:grid;place-items:center;font-size:18px;padding-left:3px;
+}
+.badge{
+  position:absolute; left:8px; top:8px; background:rgba(0,0,0,.66); color:#fff; font-size:11px;
+  font-weight:700; padding:2px 7px; border-radius:6px; backdrop-filter:blur(4px);
+}
+.badge.marks{left:auto; right:8px}
+.star{
+  position:absolute; right:6px; top:6px; width:32px;height:32px; border-radius:50%; display:grid; place-items:center;
+  background:rgba(0,0,0,.45); color:#fff; font-size:15px; backdrop-filter:blur(4px);
+}
+.star.on{color:var(--star)}
+.cbody{padding:10px 12px 12px; display:flex; flex-direction:column; gap:5px; flex:1}
+.ctitle{font-weight:700; font-size:14.5px; line-height:1.42; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.cchan{font-size:11.5px; color:var(--sub); display:flex; align-items:center; gap:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cnote{
+  font-size:12.5px; color:var(--ink); opacity:.85; background:var(--panel2); border-left:3px solid var(--accent);
+  border-radius:0 7px 7px 0; padding:5px 8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.ctags{display:flex; flex-wrap:wrap; gap:4px; margin-top:auto; padding-top:4px}
+.tag{font-size:10.5px; font-weight:700; color:var(--sub); background:var(--panel2); border:1px solid var(--line); padding:1px 7px; border-radius:6px}
+.tag.status-todo{color:var(--accent); background:var(--accent-soft); border-color:transparent}
+.tag.status-done{color:var(--ok); background:color-mix(in srgb,var(--ok) 12%,transparent); border-color:transparent}
+
+/* ---------- empty ---------- */
+.empty{text-align:center; padding:64px 20px; color:var(--sub)}
+.empty .big{font-size:44px; margin-bottom:12px}
+.empty h2{font-size:16px; margin:0 0 6px; color:var(--ink)}
+.empty p{margin:0 auto 18px; max-width:380px; font-size:13.5px; line-height:1.8}
+.btn{
+  display:inline-flex; align-items:center; gap:7px; padding:10px 18px; border-radius:11px; font-weight:700;
+  background:var(--accent); color:#fff; font-size:14px; box-shadow:var(--shadow);
+}
+.btn.sub{background:var(--panel); color:var(--ink); border:1px solid var(--line)}
+.btn.danger{background:transparent; color:#c0392b; border:1px solid color-mix(in srgb,#c0392b 40%,transparent)}
+.btn:active{transform:scale(.97)}
+
+/* ---------- modal ---------- */
+.overlay{
+  position:fixed; inset:0; z-index:100; background:rgba(20,18,16,.55); backdrop-filter:blur(3px);
+  display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:0 0 40px;
+}
+.overlay.show{display:flex}
+.sheet{
+  background:var(--panel); width:min(720px,100%); border-radius:18px; margin:max(24px,env(safe-area-inset-top)) 10px 0;
+  box-shadow:0 20px 60px rgba(0,0,0,.35); overflow:hidden; animation:pop .18s ease;
+}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sheet.wide{width:min(900px,100%)}
+.shead{
+  display:flex; align-items:center; gap:10px; padding:13px 16px; border-bottom:1px solid var(--line);
+  position:sticky; top:0; background:var(--panel); z-index:2;
+}
+.shead h3{margin:0; font-size:15.5px; font-weight:800; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.closebtn{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font-size:15px;flex:none}
+.sbody{padding:16px}
+.sfoot{display:flex; gap:10px; justify-content:flex-end; padding:0 16px 18px; flex-wrap:wrap}
+
+label.fl{display:block; font-size:12px; font-weight:800; color:var(--sub); margin:14px 0 6px; letter-spacing:.03em}
+label.fl:first-child{margin-top:0}
+.inp,textarea.inp,select.inp{
+  width:100%; background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+  padding:10px 12px; outline:none; transition:border-color .12s;
+}
+.inp:focus{border-color:var(--accent)}
+textarea.inp{resize:vertical; min-height:88px; line-height:1.65}
+.hint{font-size:11.5px; color:var(--sub); margin:6px 2px 0; line-height:1.6}
+
+/* genre picker */
+.gpick{display:flex; flex-wrap:wrap; gap:7px}
+.gpick button{
+  padding:6px 12px; border-radius:9px; border:1px solid var(--line); background:var(--panel2);
+  font-size:13px; font-weight:600; color:var(--sub);
+}
+.gpick button.on{background:var(--accent); border-color:transparent; color:#fff}
+
+/* ---------- player ---------- */
+.pwrap{position:relative; aspect-ratio:16/9; background:#000; width:100%}
+.pwrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+.pmeta{padding:14px 16px 4px}
+.pmeta h4{margin:0 0 3px; font-size:16px; font-weight:800; line-height:1.45}
+.pmeta .chan{font-size:12.5px; color:var(--sub)}
+.prow{display:flex; gap:8px; flex-wrap:wrap; padding:12px 16px 4px}
+.pbtn{
+  display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; font-size:13px;
+  font-weight:700; background:var(--panel2); border:1px solid var(--line); color:var(--ink);
+}
+.pbtn.pri{background:var(--accent); color:#fff; border-color:transparent}
+.pbtn.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+.psec{padding:14px 16px 0}
+.psec h5{margin:0 0 8px; font-size:12px; font-weight:800; color:var(--sub); letter-spacing:.04em; display:flex; align-items:center; gap:6px}
+.marklist{display:flex; flex-direction:column; gap:6px}
+.mark{
+  display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--line);
+  border-radius:10px; padding:7px 9px 7px 11px;
+}
+.mark .t{
+  font-variant-numeric:tabular-nums; font-weight:800; font-size:12.5px; color:#fff; background:var(--accent);
+  border-radius:6px; padding:2px 8px; flex:none;
+}
+.mark .lb{flex:1; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left}
+.mark .del{color:var(--sub); font-size:13px; padding:4px 6px; flex:none}
+.mnew{display:flex; gap:8px; margin-top:8px}
+.mnew input{flex:1}
+.mnew .tm{width:82px; text-align:center; font-variant-numeric:tabular-nums}
+.emptyline{font-size:12.5px; color:var(--sub); padding:8px 2px; line-height:1.7}
+
+/* import progress */
+.prog{height:6px; background:var(--panel2); border-radius:999px; overflow:hidden; margin-top:12px; display:none}
+.prog.show{display:block}
+.prog i{display:block; height:100%; width:0; background:var(--accent); transition:width .2s}
+.implog{margin-top:10px; max-height:180px; overflow:auto; font-size:12px; color:var(--sub); line-height:1.8}
+.implog .ng{color:#c0392b}
+
+/* genre editor rows */
+.growlist{display:flex; flex-direction:column; gap:8px}
+.grow{display:flex; align-items:center; gap:8px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:7px 9px}
+.grow .ic{width:44px; text-align:center; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 2px}
+.grow .nm{flex:1; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 9px; min-width:0}
+.grow .mv{padding:5px 7px; color:var(--sub); font-size:13px; flex:none}
+.grow .cnt{font-size:11px; color:var(--sub); font-weight:700; flex:none; padding:0 2px}
+
+/* file:// 警告バー・再生エラー */
+#fileWarn{
+  display:none; background:#fdf0d5; color:#7a4a00; border-bottom:1px solid #e8c98a;
+  padding:11px 16px; font-size:13px; line-height:1.75;
+}
+@media (prefers-color-scheme: dark){ #fileWarn{background:#3a2c12; color:#f0d9a8; border-bottom-color:#5d4720} }
+#fileWarn b{font-weight:800}
+#fileWarn code{background:rgba(0,0,0,.08); padding:1px 6px; border-radius:5px; font-size:12px}
+.pfail{
+  position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
+  gap:12px; text-align:center; padding:24px; background:#14120f; color:#f2ece4;
+}
+.pfail.show{display:flex}
+.pfail .big{font-size:34px}
+.pfail p{margin:0; font-size:13.5px; line-height:1.8; max-width:440px; color:#ded5c9}
+.pfail .code{font-size:11.5px; color:#9c9287}
+
+/* チャンネル一覧 */
+.chanlist{display:flex; flex-direction:column; gap:8px; margin-top:12px; max-height:52vh; overflow:auto}
+.chanrow{background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:9px 11px}
+.chanrow.fav{border-color:var(--accent); background:var(--accent-soft)}
+.chanhead{display:flex; align-items:center; gap:9px}
+.chanhead .cs{font-size:17px; color:var(--sub); flex:none; padding:2px}
+.chanhead .cs.on{color:var(--star)}
+.chanhead .cn{flex:1; font-weight:700; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left}
+.chanhead .cc{font-size:11.5px; color:var(--sub); font-weight:700; flex:none}
+.chanact{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:8px}
+.chanact .mini{font-size:12px; font-weight:700; padding:4px 10px; border-radius:8px; background:var(--panel); border:1px solid var(--line); color:var(--ink)}
+.chanact select{font-size:12px; padding:4px 7px; border-radius:8px; background:var(--panel); border:1px solid var(--line); max-width:170px}
+.chanact .lbl{font-size:11.5px; color:var(--sub); font-weight:700}
+.cchan .cname{text-decoration:underline; text-decoration-style:dotted; text-underline-offset:2px}
+.chanstar{font-size:14px; color:var(--sub); padding:1px 5px; border-radius:6px; border:1px solid var(--line); background:var(--panel2)}
+.chanstar.on{color:var(--star); border-color:var(--star)}
+.nowchan{
+  display:inline-flex; align-items:center; gap:7px; background:var(--accent-soft); color:var(--accent);
+  border:1px solid var(--accent); border-radius:999px; padding:3px 6px 3px 12px; font-weight:700; font-size:12.5px; margin-left:8px;
+}
+.nowchan button{color:inherit; font-size:13px; padding:0 4px}
+
+/* toast */
+#toast{
+  position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,20px);
+  background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700;
+  opacity:0; pointer-events:none; transition:.22s; z-index:200; box-shadow:0 8px 24px rgba(0,0,0,.25); max-width:88vw; text-align:center;
+}
+#toast.show{opacity:1; transform:translate(-50%,0)}
+
+/* fab */
+.fab{
+  position:fixed; right:calc(16px + env(safe-area-inset-right)); bottom:calc(18px + env(safe-area-inset-bottom));
+  width:56px;height:56px;border-radius:19px; background:var(--accent); color:#fff; font-size:25px;
+  display:grid; place-items:center; box-shadow:0 8px 24px rgba(194,98,45,.4); z-index:30;
+}
+.fab:active{transform:scale(.94)}
+.menu{
+  position:absolute; right:14px; top:calc(100% - 4px); background:var(--panel); border:1px solid var(--line);
+  border-radius:12px; box-shadow:var(--shadow); padding:6px; display:none; min-width:210px; z-index:60;
+}
+.menu.show{display:block}
+.menu button{display:flex; align-items:center; gap:9px; width:100%; padding:9px 11px; border-radius:8px; font-size:13.5px; text-align:left}
+.menu button:hover{background:var(--panel2)}
+.menu hr{border:none; border-top:1px solid var(--line); margin:5px 2px}
+.bkbadge{position:absolute; right:2px; top:2px; width:8px;height:8px;border-radius:50%;background:#e04b3a}
+@media (max-width:520px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px}
+  .ctitle{font-size:13px}
+  .cnote{-webkit-line-clamp:3}
+  .sheet{margin-left:0;margin-right:0;border-radius:18px 18px 0 0}
+  main{padding:12px 12px 90px}
+}
+</style>
+</head>
+<body>
+
+<div id="fileWarn"></div>
+
+<header>
+  <div class="hbar">
+    <div class="brand"><span class="logo">🛠</span><span class="bname">ハウツー棚</span></div>
+    <div class="search">
+      <span class="ic">🔍</span>
+      <input id="q" type="search" placeholder="タイトル・メモ・タグで探す" autocomplete="off">
+    </div>
+    <button class="iconbtn" id="menuBtn" title="メニュー">⋯<span class="bkbadge" id="bkBadge" style="display:none"></span></button>
+    <button class="iconbtn addbtn" id="addBtn" title="動画を追加">＋</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="filters" id="filters">
+    <button class="fchip" data-f="fav">⭐ お気に入り</button>
+  <button class="fchip" data-f="favchan">📺 お気に入りの作者</button>
+    <button class="fchip" data-f="todo">🔖 やってみたい</button>
+    <button class="fchip" data-f="done">✅ やった</button>
+    <button class="fchip" data-f="unseen">🆕 未再生</button>
+    <button class="fchip" data-f="marks">⏱ 場面メモあり</button>
+    <span class="spacer"></span>
+    <select class="sortsel" id="sortSel">
+      <option value="added">新しい順</option>
+      <option value="addedAsc">古い順</option>
+      <option value="title">タイトル順</option>
+      <option value="played">よく観る順</option>
+      <option value="last">最近観た順</option>
+    </select>
+  </div>
+  <div class="menu" id="menu">
+    <button data-a="chans">📺 チャンネル（作者）</button>
+    <button data-a="genres">🗂 ジャンルを編集</button>
+    <button data-a="import">📥 まとめて取り込み（URL / CSV）</button>
+    <hr>
+    <button data-a="export">💾 バックアップを書き出す</button>
+    <button data-a="restore">📂 バックアップを読み込む</button>
+    <hr>
+    <button data-a="help">❓ 使い方</button>
+  </div>
+</header>
+
+<main>
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+  <div id="emptyBox"></div>
+</main>
+
+<button class="fab" id="fab" title="動画を追加">＋</button>
+
+<!-- ===== 追加 / 取り込み ===== -->
+<div class="overlay" id="addOv">
+  <div class="sheet">
+    <div class="shead"><h3 id="addTitle">動画を追加</h3><button class="closebtn" data-close="addOv">✕</button></div>
+    <div class="sbody">
+      <label class="fl">YouTubeのURL（何行でもまとめて貼れます）</label>
+      <textarea class="inp" id="addUrls" placeholder="https://www.youtube.com/watch?v=xxxxxxxxxxx&#10;https://youtu.be/yyyyyyyyyyy&#10;（YouTubeアプリ → 共有 → コピー で貼り付け）"></textarea>
+      <div class="hint">Google Takeout や再生リストの CSV をそのまま貼り付けてもOK（動画IDを自動で拾います）。<br>タイトル・チャンネル名・サムネイルは自動取得します。</div>
+      <label class="fl">入れるジャンル</label>
+      <div class="gpick" id="addGenres"></div>
+      <label class="fl">メモ（任意・共通で入ります）</label>
+      <input class="inp" id="addNote" placeholder="例）ダイソーの材料だけで作れる棚">
+      <div class="prog" id="addProg"><i></i></div>
+      <div class="implog" id="addLog"></div>
+    </div>
+    <div class="sfoot">
+      <button class="btn sub" data-close="addOv">とじる</button>
+      <button class="btn" id="addGo">取り込む</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== プレーヤー ===== -->
+<div class="overlay" id="playOv">
+  <div class="sheet wide">
+    <div class="pwrap">
+      <div id="ytplayer"></div>
+      <div class="pfail" id="pFail">
+        <div class="big">📺</div>
+        <p id="pFailMsg"></p>
+        <a class="btn" id="pFailOpen" target="_blank" rel="noopener">▶ YouTubeで開く</a>
+        <div class="code" id="pFailCode"></div>
+      </div>
+    </div>
+    <div class="pmeta">
+      <h4 id="pTitle"></h4>
+      <div class="chan">
+        <span id="pChan"></span>
+        <button class="chanstar" id="pChanFav" title="この作者をお気に入りにする">☆</button>
+        <button class="chanstar" id="pChanOnly" title="この作者の動画だけ見る">この作者の動画</button>
+      </div>
+    </div>
+    <div class="prow">
+      <button class="pbtn" id="pFav">⭐ お気に入り</button>
+      <button class="pbtn" id="pTodo">🔖 やってみたい</button>
+      <button class="pbtn" id="pDone">✅ やった</button>
+      <span class="spacer"></span>
+      <a class="pbtn" id="pOpen" target="_blank" rel="noopener">▶ YouTubeで開く</a>
+      <button class="closebtn" data-close="playOv" style="width:38px;height:38px">✕</button>
+    </div>
+    <div class="psec">
+      <h5>📝 この動画でできること（メモ）</h5>
+      <textarea class="inp" id="pNote" placeholder="例）8mmドリルで下穴→ダボ継ぎ。木工用ボンドは速乾でOK"></textarea>
+    </div>
+    <div class="psec">
+      <h5>🗂 ジャンル ／ 🏷 タグ</h5>
+      <div class="gpick" id="pGenres"></div>
+      <input class="inp" id="pTags" placeholder="タグ（カンマ区切り）例）木工, 初心者むけ" style="margin-top:8px">
+    </div>
+    <div class="psec">
+      <h5>⏱ 場面メモ<span style="font-weight:600;opacity:.8">（クリックでその場面から再生）</span></h5>
+      <div class="marklist" id="pMarks"></div>
+      <div class="mnew">
+        <input class="inp tm" id="mTime" placeholder="0:00">
+        <input class="inp" id="mLabel" placeholder="この場面の内容">
+        <button class="pbtn pri" id="mAdd">追加</button>
+      </div>
+      <div class="hint">「⏱ いまの場面」を押すと再生中の時間が入ります。</div>
+      <div style="margin-top:8px"><button class="pbtn" id="mNow">⏱ いまの場面</button></div>
+    </div>
+    <div class="sfoot" style="padding-top:18px">
+      <button class="btn danger" id="pDel">この動画を棚から外す</button>
+      <button class="btn" data-close="playOv">とじる</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== チャンネル（作者） ===== -->
+<div class="overlay" id="chanOv">
+  <div class="sheet">
+    <div class="shead"><h3>📺 チャンネル（作者）</h3><button class="closebtn" data-close="chanOv">✕</button></div>
+    <div class="sbody">
+      <input class="inp" id="chanQ" placeholder="チャンネル名でしぼり込み" autocomplete="off">
+      <div class="chanlist" id="chanList"></div>
+      <div class="hint">★を付けた作者は、上の「📺 お気に入りの作者」でまとめて絞り込めます。<br>
+      <b>取り込み先</b>を決めておくと、その作者の動画を追加したとき自動でそのジャンルに入ります。</div>
+    </div>
+    <div class="sfoot"><button class="btn" data-close="chanOv">とじる</button></div>
+  </div>
+</div>
+
+<!-- ===== ジャンル編集 ===== -->
+<div class="overlay" id="genOv">
+  <div class="sheet">
+    <div class="shead"><h3>ジャンルを編集</h3><button class="closebtn" data-close="genOv">✕</button></div>
+    <div class="sbody">
+      <div class="growlist" id="genRows"></div>
+      <div style="margin-top:12px"><button class="pbtn" id="genAdd">＋ ジャンルを追加</button></div>
+      <div class="hint">アイコン欄には絵文字を1つ。ジャンル名を書きかえると、その中の動画も一緒に移動します。<br>動画が入っているジャンルは削除できません（先に動画を移してください）。</div>
+    </div>
+    <div class="sfoot">
+      <button class="btn sub" data-close="genOv">とじる</button>
+      <button class="btn" id="genSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 使い方 ===== -->
+<div class="overlay" id="helpOv">
+  <div class="sheet">
+    <div class="shead"><h3>使い方</h3><button class="closebtn" data-close="helpOv">✕</button></div>
+    <div class="sbody" style="line-height:1.9;font-size:13.5px">
+      <p style="margin-top:0"><b>1. 入れる</b><br>YouTubeアプリで「共有 → コピー」→ このアプリの ＋ を押して貼り付け。何本でもまとめて貼れます。</p>
+      <p><b>2. わかるようにする</b><br>動画を開いて「この動画でできること」に一言メモ。棚のカードにそのまま出るので、あとで中身が一目でわかります。</p>
+      <p><b>3. すぐ観る</b><br>カードをタップでその場で再生。作業したい場面は「⏱ いまの場面」で記録しておくと、次からその秒数から再生できます。</p>
+      <p><b>おまけ・お気に入りの作者</b><br>カードのチャンネル名を押すと、その作者の動画だけが並びます。よく観る作者は ⋯ →「📺 チャンネル（作者）」で★を付けておくと、「📺 お気に入りの作者」でまとめて呼び出せます。<b>取り込み先</b>を決めておけば、その人の新しい動画を貼ったとき自動で同じジャンルに入ります。</p>
+      <p><b>4. 守る</b><br>データはこの端末のブラウザ内だけに保存されます。ときどき「バックアップを書き出す」でファイルに残してください（別の端末へ移すときも同じ方法）。</p>
+      <p style="color:var(--sub);font-size:12.5px">※ 再生はYouTubeのストリーミングなので、オフラインでは観られません（棚と メモ はオフラインでも見られます）。</p>
+    </div>
+    <div class="sfoot"><button class="btn" data-close="helpOv">とじる</button></div>
+  </div>
+</div>
+
+<input type="file" id="fileIn" accept="application/json,.json" style="display:none">
+<div id="toast"></div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+/* ===================== データ ===================== */
+const LIB_KEY  = 'howto.library.v1';
+const PREF_KEY = 'howto.prefs.v1';
+const ALL = '__all__';
+const DEFAULT_GENRES = [
+  {icon:'🍳', name:'料理・くらし'},
+  {icon:'🔨', name:'DIY・工作'},
+  {icon:'🖨', name:'3Dプリント・Fusion'},
+  {icon:'💻', name:'PC・アプリ・AI'},
+  {icon:'🩺', name:'医療・看護'},
+  {icon:'📚', name:'塾・教育'},
+  {icon:'🏃', name:'健康・運動'},
+  {icon:'🧵', name:'手芸・クラフト'},
+  {icon:'📦', name:'そのほか'},
+];
+
+function load(k, def){ try{ const v = JSON.parse(localStorage.getItem(k)); return (v===null||v===undefined) ? def : v; }catch(e){ return def; } }
+
+let library = load(LIB_KEY, []);
+let prefs   = load(PREF_KEY, {});
+if(!Array.isArray(prefs.genres) || !prefs.genres.length) prefs.genres = DEFAULT_GENRES.slice();
+prefs.sort = prefs.sort || 'added';
+if(!prefs.channels || typeof prefs.channels !== 'object' || Array.isArray(prefs.channels)) prefs.channels = {};
+
+let activeGenre = ALL;
+let activeChannel = null;   /* 「この作者だけ見る」中のチャンネル名 */
+let activeFilters = new Set();
+let keyword = '';
+let currentId = null;      /* 再生中の動画（プレーヤーで開いている動画） */
+let player = null, ytReady = false, pendingPlay = null;
+
+/* 開き方の判定。file:（ファイルを直接開く）だとYouTubeが埋め込み再生を拒否する（エラー153） */
+const APP_MODE = location.protocol === 'file:' ? 'file'
+  : (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'local' : 'web');
+
+/* ---- 保存 ---- */
+function save(libChanged){
+  try{
+    if(libChanged) prefs.lastLibChange = Date.now();
+    localStorage.setItem(LIB_KEY, JSON.stringify(library));
+    localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+    updateBackupBadge();
+    return true;
+  }catch(e){
+    toast('保存できませんでした。バックアップを書き出して容量を確認してください');
+    return false;
+  }
+}
+function backupDue(){
+  if(!prefs.lastLibChange) return false;
+  if(!prefs.lastExport) return true;
+  return prefs.lastExport < prefs.lastLibChange && (Date.now() - prefs.lastExport) > 30*24*3600*1000;
+}
+function updateBackupBadge(){ document.getElementById('bkBadge').style.display = backupDue() ? 'block' : 'none'; }
+
+/* ===================== 小道具 ===================== */
+const $ = s => document.querySelector(s);
+const VID_RE = /^[\w-]{11}$/;
+function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function thumb(id){ return 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'; }
+function watchUrl(id, t){ return 'https://www.youtube.com/watch?v='+id + (t ? '&t='+Math.floor(t)+'s' : ''); }
+function fmtTime(sec){
+  sec = Math.max(0, Math.floor(sec||0));
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return h ? h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0') : m+':'+String(s).padStart(2,'0');
+}
+function parseTime(str){
+  const p = String(str).trim().split(':').map(x=>parseInt(x,10));
+  if(p.some(isNaN) || !p.length) return null;
+  return p.reduce((a,b)=>a*60+b, 0);
+}
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function byId(id){ return library.find(v=>v.id===id); }
+function genreOf(v){
+  const names = prefs.genres.map(g=>g.name);
+  return names.includes(v.genre) ? v.genre : (names[names.length-1] || 'そのほか');
+}
+/* --- チャンネル（作者） --- */
+function chanInfo(name){ return prefs.channels[name] || null; }
+function isFavChan(name){ const c = chanInfo(name); return !!(c && c.fav); }
+function toggleFavChan(name){
+  if(!name) return;
+  const c = prefs.channels[name] || (prefs.channels[name] = {fav:false, genre:'', url:''});
+  c.fav = !c.fav;
+  if(!c.url){ const v = library.find(v=>v.channel===name && v.channelUrl); if(v) c.url = v.channelUrl; }
+  save(true);
+  toast(c.fav ? name + ' をお気に入りの作者にしました' : name + ' の★を外しました');
+}
+function chanUrl(name){
+  const c = chanInfo(name);
+  if(c && c.url) return c.url;
+  const v = library.find(v=>v.channel===name && v.channelUrl);
+  if(v) return v.channelUrl;
+  return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name);
+}
+function channelStats(){
+  const map = new Map();
+  library.forEach(v=>{
+    const n = v.channel; if(!n) return;
+    if(!map.has(n)) map.set(n, {name:n, count:0, last:0});
+    const e = map.get(n); e.count++; e.last = Math.max(e.last, v.added||0);
+  });
+  /* 動画が無くても★付きの作者は残す */
+  Object.keys(prefs.channels).forEach(n=>{ if(!map.has(n)) map.set(n, {name:n, count:0, last:0}); });
+  return [...map.values()].map(e=>Object.assign(e, {fav:isFavChan(e.name)}))
+    .sort((a,b)=> (b.fav?1:0)-(a.fav?1:0) || b.count-a.count || a.name.localeCompare(b.name,'ja'));
+}
+function showChannel(name){
+  activeChannel = name;
+  activeGenre = ALL;
+  $('#chanOv').classList.remove('show');
+  renderChips(); render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function genreIcon(name){ const g = prefs.genres.find(g=>g.name===name); return g ? g.icon : '📦'; }
+
+/* 貼り付けテキストから動画IDを拾う（URL・CSV・IDべた書き すべて対応） */
+function extractIds(text){
+  const ids = [];
+  const push = id => { if(VID_RE.test(id) && !ids.includes(id)) ids.push(id); };
+  const urlRe = /(?:youtube\.com\/(?:watch\?[^\s"']*v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([\w-]{11})/g;
+  let m; while((m = urlRe.exec(text)) !== null) push(m[1]);
+  /* CSV / ID のみの行（Google Takeout の「動画 ID」列など） */
+  String(text).split(/[\r\n]+/).forEach((line, li)=>{
+    line.split(',').forEach(cell=>{
+      const c = cell.trim().replace(/^"|"$/g,'');
+      /* 1行目は見出し行のことが多いので、英字だけの語は拾わない */
+      if(VID_RE.test(c) && !(li===0 && /^[a-z]+$/i.test(c))) push(c);
+    });
+  });
+  return ids;
+}
+
+/* oEmbed でタイトル・チャンネル名を取得（失敗しても登録は続ける） */
+async function fetchMeta(id){
+  try{
+    const r = await fetch('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v='+id+'&format=json');
+    if(!r.ok) return null;
+    const j = await r.json();
+    return { title: j.title || '', channel: j.author_name || '', channelUrl: j.author_url || '' };
+  }catch(e){ return null; }
+}
+
+/* ===================== 一覧の描画 ===================== */
+function counts(){
+  const c = {};
+  library.forEach(v=>{ const g = genreOf(v); c[g] = (c[g]||0)+1; });
+  return c;
+}
+function renderChips(){
+  const c = counts(), el = $('#chips');
+  let html = '<button class="chip'+(activeGenre===ALL?' on':'')+'" data-g="'+ALL+'">📚 すべて <span class="n">'+library.length+'</span></button>';
+  prefs.genres.forEach(g=>{
+    const n = c[g.name]||0;
+    html += '<button class="chip'+(activeGenre===g.name?' on':'')+(n?'':' ghost')+'" data-g="'+escapeHtml(g.name)+'">'
+          + escapeHtml(g.icon)+' '+escapeHtml(g.name)+' <span class="n">'+n+'</span></button>';
+  });
+  el.innerHTML = html;
+  el.querySelectorAll('.chip').forEach(b=>b.onclick = ()=>{ activeGenre = b.dataset.g; renderChips(); render(); });
+  const on = el.querySelector('.chip.on'); if(on) on.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+
+function visible(){
+  let list = library.slice();
+  if(activeGenre !== ALL) list = list.filter(v=>genreOf(v)===activeGenre);
+  if(activeChannel)   list = list.filter(v=>v.channel === activeChannel);
+  if(activeFilters.has('favchan')) list = list.filter(v=>isFavChan(v.channel));
+  if(activeFilters.has('fav'))    list = list.filter(v=>v.fav);
+  if(activeFilters.has('todo'))   list = list.filter(v=>v.status==='todo');
+  if(activeFilters.has('done'))   list = list.filter(v=>v.status==='done');
+  if(activeFilters.has('unseen')) list = list.filter(v=>!v.plays);
+  if(activeFilters.has('marks'))  list = list.filter(v=>(v.marks||[]).length);
+  if(keyword){
+    const k = keyword.toLowerCase();
+    list = list.filter(v=>[v.title, v.channel, v.note, genreOf(v), (v.tags||[]).join(' '), (v.marks||[]).map(m=>m.label).join(' ')]
+      .join(' ').toLowerCase().includes(k));
+  }
+  const s = prefs.sort;
+  list.sort((a,b)=>{
+    if(s==='title')    return String(a.title).localeCompare(String(b.title), 'ja');
+    if(s==='addedAsc') return (a.added||0)-(b.added||0);
+    if(s==='played')   return (b.plays||0)-(a.plays||0) || (b.added||0)-(a.added||0);
+    if(s==='last')     return (b.lastPlayed||0)-(a.lastPlayed||0) || (b.added||0)-(a.added||0);
+    return (b.added||0)-(a.added||0);
+  });
+  return list;
+}
+
+function render(){
+  const list = visible(), grid = $('#grid'), box = $('#emptyBox');
+  $('#count').innerHTML = library.length
+    ? (list.length + ' 本' + (list.length!==library.length ? '（全 '+library.length+' 本中）' : ''))
+      + (activeChannel ? '<span class="nowchan">📺 ' + escapeHtml(activeChannel)
+          + (isFavChan(activeChannel) ? ' ★' : '') + '<button id="chanClear" title="解除">✕</button></span>' : '')
+    : '';
+  const cc = document.getElementById('chanClear');
+  if(cc) cc.onclick = ()=>{ activeChannel = null; renderChips(); render(); };
+  if(!list.length){
+    grid.innerHTML = '';
+    box.innerHTML = library.length
+      ? '<div class="empty"><div class="big">🔍</div><h2>見つかりませんでした</h2><p>条件を変えるか、検索の言葉を短くしてみてください。</p><button class="btn sub" onclick="clearFilters()">条件をリセット</button></div>'
+      : '<div class="empty"><div class="big">🛠</div><h2>棚はまだ空っぽです</h2><p>YouTubeアプリで「共有 → コピー」したURLを貼り付けるだけ。何本でもまとめて登録できます。</p><button class="btn" onclick="openAdd()">＋ 動画を追加する</button></div>';
+    return;
+  }
+  box.innerHTML = '';
+  grid.innerHTML = list.map(v=>{
+    const g = genreOf(v), marks = (v.marks||[]).length;
+    return '<button class="card" data-id="'+v.id+'">'
+      + '<div class="thumbwrap">'
+      +   '<img loading="lazy" src="'+thumb(v.id)+'" alt="">'
+      +   '<div class="playmask"><span>▶</span></div>'
+      +   '<div class="badge">'+escapeHtml(genreIcon(g))+' '+escapeHtml(g)+'</div>'
+      +   (marks ? '<div class="badge marks" style="top:auto;bottom:8px;right:8px">⏱ '+marks+'</div>' : '')
+      +   '<span class="star'+(v.fav?' on':'')+'" data-fav="'+v.id+'">'+(v.fav?'★':'☆')+'</span>'
+      + '</div>'
+      + '<div class="cbody">'
+      +   '<div class="ctitle">'+escapeHtml(v.title || '(タイトル未取得)')+'</div>'
+      +   '<div class="cchan">📺 ' + (v.channel
+              ? '<span class="cname" data-chan="'+escapeHtml(v.channel)+'">'+escapeHtml(v.channel)+'</span>'
+                + (isFavChan(v.channel) ? ' <span style="color:var(--star)">★</span>' : '')
+              : '—') + '</div>'
+      +   (v.note ? '<div class="cnote">'+escapeHtml(v.note)+'</div>' : '')
+      +   '<div class="ctags">'
+      +     (v.status==='todo' ? '<span class="tag status-todo">🔖 やってみたい</span>' : '')
+      +     (v.status==='done' ? '<span class="tag status-done">✅ やった</span>' : '')
+      +     (v.tags||[]).map(t=>'<span class="tag">'+escapeHtml(t)+'</span>').join('')
+      +   '</div>'
+      + '</div></button>';
+  }).join('');
+  grid.querySelectorAll('.card').forEach(c=>{
+    c.onclick = e=>{
+      const fav = e.target.closest('[data-fav]');
+      if(fav){ e.stopPropagation(); toggleFav(fav.dataset.fav); return; }
+      const ch = e.target.closest('[data-chan]');
+      if(ch){ e.stopPropagation(); showChannel(ch.dataset.chan); return; }
+      openPlayer(c.dataset.id);
+    };
+  });
+}
+function clearFilters(){
+  activeFilters.clear(); keyword=''; activeGenre=ALL; activeChannel=null; $('#q').value='';
+  document.querySelectorAll('.fchip').forEach(b=>b.classList.remove('on'));
+  renderChips(); render();
+}
+function toggleFav(id){
+  const v = byId(id); if(!v) return;
+  v.fav = !v.fav; save(true); render();
+  if(currentId===id) syncPlayerBtns();
+}
+
+/* ===================== プレーヤー ===================== */
+function onYouTubeIframeAPIReady(){
+  ytReady = true;
+  if(pendingPlay){ const p = pendingPlay; pendingPlay = null; startVideo(p.id, p.t); }
+}
+window.onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
+
+function showPlayFail(msg, code, id, t){
+  $('#pFailMsg').innerHTML = msg;
+  $('#pFailCode').textContent = code ? 'YouTube エラー ' + code : '';
+  $('#pFailOpen').href = watchUrl(id || currentId, t);
+  $('#pFail').classList.add('show');
+}
+function hidePlayFail(){ $('#pFail').classList.remove('show'); }
+
+function startVideo(id, t){
+  if(!VID_RE.test(id)) return;
+  hidePlayFail();
+
+  /* ファイルを直接開いていると、YouTubeは埋め込み再生を許可しない */
+  if(APP_MODE === 'file'){
+    showPlayFail('このアプリを<b>ファイルのまま開いている</b>ため、ここでは再生できません。<br>'
+      + 'デスクトップの <b>「ハウツー棚.command」</b> から開くと、そのまま再生できます。<br>'
+      + '（メモ・場面メモ・ジャンル分けはこのままでも使えます）', 153, id, t);
+    return;
+  }
+
+  if(!ytReady || !window.YT || !YT.Player){ pendingPlay = {id, t}; return; }
+  if(player && player.loadVideoById){ player.loadVideoById({ videoId:id, startSeconds: t||0 }); return; }
+  player = new YT.Player('ytplayer', {
+    videoId: id,
+    playerVars: { playsinline:1, rel:0, modestbranding:1, start: Math.floor(t||0), enablejsapi:1, origin: location.origin },
+    events: {
+      onReady: e=>e.target.playVideo(),
+      onError: onPlayerError
+    }
+  });
+}
+function onPlayerError(e){
+  const code = e && e.data;
+  const msg = {
+    2:   '動画のIDが正しくないようです。もう一度URLから登録し直してください。',
+    5:   'このブラウザでは再生できない形式です。「YouTubeで開く」をお試しください。',
+    100: 'この動画は削除されたか、非公開になっています。',
+    101: 'この動画は、作者が<b>外部サイトでの再生を許可していません</b>。YouTubeなら観られます。',
+    150: 'この動画は、作者が<b>外部サイトでの再生を許可していません</b>。YouTubeなら観られます。',
+    153: (APP_MODE === 'file')
+         ? 'このアプリを<b>ファイルのまま開いている</b>ため再生できません。デスクトップの <b>「ハウツー棚.command」</b> から開いてください。'
+         : 'YouTubeが、このページでの埋め込み再生を受け付けませんでした。「YouTubeで開く」をお試しください。'
+  }[code] || 'この動画は、ここでは再生できませんでした。「YouTubeで開く」をお試しください。';
+  showPlayFail(msg, code, currentId);
+}
+function stopVideo(){
+  try{ if(player && player.stopVideo) player.stopVideo(); }catch(e){}
+}
+
+function openPlayer(id, t){
+  const v = byId(id); if(!v) return;
+  currentId = id;
+  v.plays = (v.plays||0)+1; v.lastPlayed = Date.now(); save(false);
+
+  $('#pTitle').textContent = v.title || '(タイトル未取得)';
+  $('#pChan').textContent  = v.channel ? '📺 ' + v.channel : '';
+  $('#pOpen').href = watchUrl(id, t);
+  $('#pNote').value = v.note || '';
+  $('#pTags').value = (v.tags||[]).join(', ');
+  renderPlayerGenres();
+  syncChanBtns();
+  renderMarks();
+  syncPlayerBtns();
+  $('#playOv').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  startVideo(id, t);
+}
+function closePlayer(){
+  stopVideo();
+  commitNote();
+  $('#playOv').classList.remove('show');
+  document.body.style.overflow = '';
+  currentId = null;
+  renderChips(); render();
+}
+function syncChanBtns(){
+  const v = byId(currentId); if(!v) return;
+  const has = !!v.channel;
+  const fb = $('#pChanFav'), ob = $('#pChanOnly');
+  fb.style.display = ob.style.display = has ? '' : 'none';
+  if(!has) return;
+  const on = isFavChan(v.channel);
+  fb.textContent = on ? '★ お気に入りの作者' : '☆ この作者をお気に入り';
+  fb.classList.toggle('on', on);
+}
+function syncPlayerBtns(){
+  const v = byId(currentId); if(!v) return;
+  $('#pFav').classList.toggle('on', !!v.fav);
+  $('#pTodo').classList.toggle('on', v.status==='todo');
+  $('#pDone').classList.toggle('on', v.status==='done');
+}
+function renderPlayerGenres(){
+  const v = byId(currentId); if(!v) return;
+  const cur = genreOf(v);
+  $('#pGenres').innerHTML = prefs.genres.map(g=>
+    '<button data-g="'+escapeHtml(g.name)+'" class="'+(g.name===cur?'on':'')+'">'+escapeHtml(g.icon)+' '+escapeHtml(g.name)+'</button>').join('');
+  $('#pGenres').querySelectorAll('button').forEach(b=>b.onclick = ()=>{
+    const t = byId(currentId); if(!t) return;
+    t.genre = b.dataset.g; save(true); renderPlayerGenres(); toast(b.dataset.g+' に移動しました');
+  });
+}
+function commitNote(){
+  const v = byId(currentId); if(!v) return;
+  const note = $('#pNote').value.trim();
+  const tags = $('#pTags').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,12);
+  if(note !== (v.note||'') || tags.join(',') !== (v.tags||[]).join(',')){
+    v.note = note; v.tags = tags; save(true);
+  }
+}
+
+/* ---- 場面メモ ---- */
+function renderMarks(){
+  const v = byId(currentId); if(!v) return;
+  const marks = (v.marks||[]).slice().sort((a,b)=>a.t-b.t);
+  const el = $('#pMarks');
+  if(!marks.length){
+    el.innerHTML = '<div class="emptyline">まだありません。観たい場面で「⏱ いまの場面」を押すと、次からそこだけ観返せます。</div>';
+    return;
+  }
+  el.innerHTML = marks.map((m,i)=>
+    '<div class="mark"><button class="t" data-seek="'+m.t+'">'+fmtTime(m.t)+'</button>'
+    + '<button class="lb" data-seek="'+m.t+'">'+escapeHtml(m.label||'（無題）')+'</button>'
+    + '<button class="del" data-del="'+m.t+'">✕</button></div>').join('');
+  el.querySelectorAll('[data-seek]').forEach(b=>b.onclick = ()=>{
+    const t = parseFloat(b.dataset.seek);
+    $('#pOpen').href = watchUrl(currentId, t);
+    if(player && player.seekTo){ player.seekTo(t, true); player.playVideo(); }
+    else startVideo(currentId, t);
+  });
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick = ()=>{
+    const t = parseFloat(b.dataset.del), v2 = byId(currentId);
+    v2.marks = (v2.marks||[]).filter(m=>m.t !== t);
+    save(true); renderMarks();
+  });
+}
+function addMark(t, label){
+  const v = byId(currentId); if(!v) return;
+  v.marks = v.marks || [];
+  if(v.marks.some(m=>Math.abs(m.t - t) < 1)){ toast('その場面はもう登録済みです'); return; }
+  v.marks.push({ t: Math.floor(t), label: (label||'').trim() });
+  save(true); renderMarks();
+  $('#mTime').value = ''; $('#mLabel').value = '';
+  toast(fmtTime(t)+' の場面をメモしました');
+}
+
+/* ===================== 追加・取り込み ===================== */
+let addGenre = null;
+function openAdd(){
+  addGenre = (activeGenre !== ALL) ? activeGenre : prefs.genres[0].name;
+  $('#addUrls').value = ''; $('#addNote').value = '';
+  $('#addLog').innerHTML = ''; $('#addProg').classList.remove('show'); $('#addProg').querySelector('i').style.width = '0';
+  $('#addGenres').innerHTML = prefs.genres.map(g=>
+    '<button data-g="'+escapeHtml(g.name)+'" class="'+(g.name===addGenre?'on':'')+'">'+escapeHtml(g.icon)+' '+escapeHtml(g.name)+'</button>').join('');
+  $('#addGenres').querySelectorAll('button').forEach(b=>b.onclick = ()=>{
+    addGenre = b.dataset.g;
+    $('#addGenres').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.g===addGenre));
+  });
+  $('#addOv').classList.add('show');
+  setTimeout(()=>$('#addUrls').focus(), 80);
+}
+async function runImport(){
+  const text = $('#addUrls').value;
+  const ids = extractIds(text);
+  const log = $('#addLog'), bar = $('#addProg'), fill = bar.querySelector('i');
+  if(!ids.length){ toast('YouTubeのURLが見つかりませんでした'); return; }
+
+  const fresh = ids.filter(id=>!byId(id));
+  const dup = ids.length - fresh.length;
+  if(!fresh.length){ log.innerHTML = '<div>すでに棚にある動画ばかりでした（'+dup+' 本）。</div>'; return; }
+
+  const note = $('#addNote').value.trim();
+  const btn = $('#addGo'); btn.disabled = true; btn.textContent = '取り込み中…';
+  bar.classList.add('show'); log.innerHTML = '';
+  let done = 0, okCount = 0;
+
+  for(const id of fresh){
+    const meta = await fetchMeta(id);
+    /* その作者に「取り込み先」が決めてあれば、そのジャンルへ自動で入れる */
+    const info = meta ? chanInfo(meta.channel) : null;
+    const auto = (info && info.genre && prefs.genres.some(g=>g.name===info.genre)) ? info.genre : null;
+    library.push({
+      id, title: meta ? meta.title : '', channel: meta ? meta.channel : '',
+      channelUrl: meta ? (meta.channelUrl||'') : '',
+      genre: auto || addGenre, tags: [], note, marks: [], fav:false, status:'',
+      added: Date.now() + okCount, plays:0, lastPlayed:0
+    });
+    if(meta && meta.channel && meta.channelUrl){
+      const c = prefs.channels[meta.channel];
+      if(c && !c.url) c.url = meta.channelUrl;
+    }
+    okCount++; done++;
+    fill.style.width = Math.round(done/fresh.length*100)+'%';
+    log.insertAdjacentHTML('afterbegin',
+      '<div'+(meta?'':' class="ng"')+'>'+(meta?'✓ ':'△ ')+escapeHtml(meta ? meta.title : id+'（タイトル取得できず・あとで編集できます）')
+      + (auto ? '<span style="color:var(--accent)"> → '+escapeHtml(auto)+'（'+escapeHtml(meta.channel)+' の取り込み先）</span>' : '')+'</div>');
+    save(true); renderChips(); render();
+  }
+  btn.disabled = false; btn.textContent = '取り込む';
+  log.insertAdjacentHTML('afterbegin', '<div><b>'+okCount+' 本を「'+escapeHtml(addGenre)+'」に追加しました'+(dup?'（重複 '+dup+' 本はとばしました）':'')+'</b></div>');
+  $('#addUrls').value = '';
+  toast(okCount + ' 本を追加しました');
+}
+
+/* ===================== チャンネル（作者） ===================== */
+function openChannels(){
+  $('#chanQ').value = '';
+  renderChannels();
+  $('#chanOv').classList.add('show');
+}
+function renderChannels(){
+  const kw = $('#chanQ').value.trim().toLowerCase();
+  let rows = channelStats();
+  if(kw) rows = rows.filter(r=>r.name.toLowerCase().includes(kw));
+  const el = $('#chanList');
+  if(!rows.length){
+    el.innerHTML = '<div class="emptyline">'+(library.length ? '見つかりませんでした。' : 'まだ動画がありません。動画を追加すると、ここに作者が並びます。')+'</div>';
+    return;
+  }
+  const opts = g => '<option value="">（そのつど選ぶ）</option>' +
+    prefs.genres.map(x=>'<option value="'+escapeHtml(x.name)+'"'+(x.name===g?' selected':'')+'>'+escapeHtml(x.icon+' '+x.name)+'</option>').join('');
+  el.innerHTML = rows.map(r=>{
+    const info = chanInfo(r.name) || {};
+    return '<div class="chanrow'+(r.fav?' fav':'')+'">'
+      + '<div class="chanhead">'
+      +   '<button class="cs'+(r.fav?' on':'')+'" data-favchan="'+escapeHtml(r.name)+'" title="お気に入りの作者">'+(r.fav?'★':'☆')+'</button>'
+      +   '<button class="cn" data-only="'+escapeHtml(r.name)+'">'+escapeHtml(r.name)+'</button>'
+      +   '<span class="cc">'+r.count+'本</span>'
+      + '</div>'
+      + '<div class="chanact">'
+      +   '<button class="mini" data-only="'+escapeHtml(r.name)+'">この作者の動画を見る</button>'
+      +   '<a class="mini" href="'+escapeHtml(chanUrl(r.name))+'" target="_blank" rel="noopener">YouTubeで開く ↗</a>'
+      +   '<span class="lbl">取り込み先</span>'
+      +   '<select data-cgenre="'+escapeHtml(r.name)+'">'+opts(info.genre||'')+'</select>'
+      + '</div></div>';
+  }).join('');
+  el.querySelectorAll('[data-favchan]').forEach(b=>b.onclick = ()=>{ toggleFavChan(b.dataset.favchan); renderChannels(); render(); });
+  el.querySelectorAll('[data-only]').forEach(b=>b.onclick = ()=>showChannel(b.dataset.only));
+  el.querySelectorAll('[data-cgenre]').forEach(sel=>sel.onchange = ()=>{
+    const n = sel.dataset.cgenre;
+    const c = prefs.channels[n] || (prefs.channels[n] = {fav:false, genre:'', url:''});
+    c.genre = sel.value;
+    if(!c.url){ const v = library.find(v=>v.channel===n && v.channelUrl); if(v) c.url = v.channelUrl; }
+    save(true);
+    toast(sel.value ? n + ' の動画は「' + sel.value + '」に入れます' : n + ' の取り込み先をやめました');
+  });
+}
+
+/* ===================== ジャンル編集 ===================== */
+function openGenres(){
+  renderGenreRows(prefs.genres.map(g=>({icon:g.icon, name:g.name, orig:g.name})));
+  $('#genOv').classList.add('show');
+}
+function currentRows(){
+  return [...document.querySelectorAll('#genRows .grow')].map(r=>({
+    icon: r.querySelector('.ic').value.trim() || '📁',
+    name: r.querySelector('.nm').value.trim(),
+    orig: r.dataset.orig
+  }));
+}
+function renderGenreRows(rows){
+  const c = counts();
+  $('#genRows').innerHTML = rows.map((g,i)=>{
+    const n = g.orig ? (c[g.orig]||0) : 0;
+    return '<div class="grow" data-orig="'+escapeHtml(g.orig||'')+'">'
+      + '<input class="ic" value="'+escapeHtml(g.icon)+'" maxlength="4">'
+      + '<input class="nm" value="'+escapeHtml(g.name)+'" placeholder="ジャンル名">'
+      + '<span class="cnt">'+n+'本</span>'
+      + '<button class="mv" data-up="'+i+'"'+(i===0?' disabled style="opacity:.25"':'')+'>▲</button>'
+      + '<button class="mv" data-down="'+i+'"'+(i===rows.length-1?' disabled style="opacity:.25"':'')+'>▼</button>'
+      + '<button class="mv" data-rm="'+i+'" title="削除">🗑</button>'
+      + '</div>';
+  }).join('');
+  const wrap = $('#genRows');
+  wrap.querySelectorAll('[data-up]').forEach(b=>b.onclick = ()=>{
+    const i = +b.dataset.up, r = currentRows(); [r[i-1], r[i]] = [r[i], r[i-1]]; renderGenreRows(r);
+  });
+  wrap.querySelectorAll('[data-down]').forEach(b=>b.onclick = ()=>{
+    const i = +b.dataset.down, r = currentRows(); [r[i+1], r[i]] = [r[i], r[i+1]]; renderGenreRows(r);
+  });
+  wrap.querySelectorAll('[data-rm]').forEach(b=>b.onclick = ()=>{
+    const i = +b.dataset.rm, r = currentRows();
+    if(r[i].orig && (c[r[i].orig]||0) > 0){ toast('動画が入っているので削除できません（先に移動してください）'); return; }
+    if(r.length <= 1){ toast('ジャンルは1つ以上必要です'); return; }
+    r.splice(i,1); renderGenreRows(r);
+  });
+}
+function saveGenres(){
+  const rows = currentRows().filter(g=>g.name);
+  if(!rows.length){ toast('ジャンル名を入れてください'); return; }
+  const names = rows.map(g=>g.name);
+  if(new Set(names).size !== names.length){ toast('同じ名前のジャンルがあります'); return; }
+  /* 改名に追従して動画も移す */
+  rows.forEach(g=>{
+    if(g.orig && g.orig !== g.name) library.forEach(v=>{ if(v.genre === g.orig) v.genre = g.name; });
+  });
+  prefs.genres = rows.map(g=>({icon:g.icon, name:g.name}));
+  /* 消えたジャンルの動画は最後のジャンルへ退避 */
+  const fallback = prefs.genres[prefs.genres.length-1].name;
+  library.forEach(v=>{ if(!names.includes(v.genre)) v.genre = fallback; });
+  if(!names.includes(activeGenre)) activeGenre = ALL;
+  save(true); renderChips(); render();
+  $('#genOv').classList.remove('show');
+  toast('ジャンルを保存しました');
+}
+
+/* ===================== バックアップ ===================== */
+function exportJson(){
+  const data = { app:'howto-shelf', version:1, exportedAt:new Date().toISOString(), prefs, library };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  const d = new Date(), p = n=>String(n).padStart(2,'0');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'howto-shelf-' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  prefs.lastExport = Date.now(); save(false);
+  toast('バックアップを書き出しました');
+}
+function importJson(file){
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try{
+      const data = JSON.parse(rd.result);
+      const incoming = Array.isArray(data) ? data : data.library;
+      if(!Array.isArray(incoming)) throw new Error('形式が違います');
+      if(data.prefs && Array.isArray(data.prefs.genres) && data.prefs.genres.length){
+        data.prefs.genres.forEach(g=>{ if(!prefs.genres.some(x=>x.name===g.name)) prefs.genres.push({icon:g.icon||'📁', name:g.name}); });
+      }
+      if(data.prefs && data.prefs.channels && typeof data.prefs.channels === 'object'){
+        Object.entries(data.prefs.channels).forEach(([n,c])=>{
+          if(!c || typeof c !== 'object') return;
+          const cur = prefs.channels[n] || (prefs.channels[n] = {fav:false, genre:'', url:''});
+          cur.fav = cur.fav || !!c.fav;
+          cur.genre = cur.genre || c.genre || '';
+          cur.url = cur.url || c.url || '';
+        });
+      }
+      let added = 0, skipped = 0;
+      incoming.forEach(v=>{
+        if(!v || !VID_RE.test(v.id)){ skipped++; return; }
+        if(byId(v.id)){ skipped++; return; }
+        library.push({
+          id:v.id, title:v.title||'', channel:v.channel||'', channelUrl:v.channelUrl||'', genre:v.genre||prefs.genres[0].name,
+          tags:Array.isArray(v.tags)?v.tags:[], note:v.note||'',
+          marks:Array.isArray(v.marks)?v.marks.filter(m=>typeof m.t==='number'):[],
+          fav:!!v.fav, status:v.status||'', added:v.added||Date.now(), plays:v.plays||0, lastPlayed:v.lastPlayed||0
+        });
+        added++;
+      });
+      save(true); renderChips(); render();
+      toast(added + ' 本を読み込みました' + (skipped ? '（重複など ' + skipped + ' 本はとばしました）' : ''));
+    }catch(e){ toast('読み込めませんでした：' + e.message); }
+  };
+  rd.readAsText(file);
+}
+
+/* ===================== イベント ===================== */
+$('#addBtn').onclick = openAdd;
+$('#fab').onclick = openAdd;
+$('#addGo').onclick = runImport;
+
+$('#q').addEventListener('input', e=>{ keyword = e.target.value.trim(); render(); });
+$('#sortSel').addEventListener('change', e=>{ prefs.sort = e.target.value; save(false); render(); });
+document.querySelectorAll('.fchip').forEach(b=>b.onclick = ()=>{
+  const f = b.dataset.f;
+  if(activeFilters.has(f)) activeFilters.delete(f); else activeFilters.add(f);
+  if(f==='todo' && activeFilters.has('todo')) activeFilters.delete('done');
+  if(f==='done' && activeFilters.has('done')) activeFilters.delete('todo');
+  document.querySelectorAll('.fchip').forEach(x=>x.classList.toggle('on', activeFilters.has(x.dataset.f)));
+  render();
+});
+
+/* メニュー */
+const menu = $('#menu');
+$('#menuBtn').onclick = e=>{ e.stopPropagation(); menu.classList.toggle('show'); };
+document.addEventListener('click', ()=>menu.classList.remove('show'));
+menu.addEventListener('click', e=>e.stopPropagation());
+menu.querySelectorAll('button').forEach(b=>b.onclick = ()=>{
+  menu.classList.remove('show');
+  const a = b.dataset.a;
+  if(a==='chans')   openChannels();
+  if(a==='genres')  openGenres();
+  if(a==='import')  openAdd();
+  if(a==='export')  exportJson();
+  if(a==='restore') $('#fileIn').click();
+  if(a==='help')    $('#helpOv').classList.add('show');
+});
+$('#fileIn').addEventListener('change', e=>{ if(e.target.files[0]) importJson(e.target.files[0]); e.target.value=''; });
+$('#chanQ').addEventListener('input', renderChannels);
+$('#pChanFav').onclick = ()=>{ const v = byId(currentId); if(!v||!v.channel) return; toggleFavChan(v.channel); syncChanBtns(); render(); };
+$('#pChanOnly').onclick = ()=>{ const v = byId(currentId); if(!v||!v.channel) return; const n = v.channel; closePlayer(); showChannel(n); };
+$('#genAdd').onclick = ()=>{ const r = currentRows(); r.push({icon:'📁', name:'', orig:''}); renderGenreRows(r); };
+$('#genSave').onclick = saveGenres;
+
+/* プレーヤー操作 */
+$('#pFav').onclick  = ()=>{ toggleFav(currentId); };
+$('#pTodo').onclick = ()=>{ const v = byId(currentId); v.status = v.status==='todo' ? '' : 'todo'; save(true); syncPlayerBtns(); };
+$('#pDone').onclick = ()=>{ const v = byId(currentId); v.status = v.status==='done' ? '' : 'done'; save(true); syncPlayerBtns(); };
+$('#pNote').addEventListener('blur', commitNote);
+$('#pTags').addEventListener('blur', commitNote);
+$('#mNow').onclick = ()=>{
+  let t = 0;
+  try{ if(player && player.getCurrentTime) t = player.getCurrentTime() || 0; }catch(e){}
+  $('#mTime').value = fmtTime(t);
+  $('#mLabel').focus();
+};
+$('#mAdd').onclick = ()=>{
+  let t = parseTime($('#mTime').value);
+  if(t === null){ try{ t = player && player.getCurrentTime ? Math.floor(player.getCurrentTime()) : null; }catch(e){} }
+  if(t === null){ toast('時間を 3:20 のように入れてください'); return; }
+  addMark(t, $('#mLabel').value);
+};
+$('#mLabel').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#mAdd').click(); });
+$('#pDel').onclick = ()=>{
+  const v = byId(currentId); if(!v) return;
+  if(!confirm('「' + (v.title||v.id) + '」を棚から外します。よろしいですか？\n（YouTube側の保存はそのままです）')) return;
+  library = library.filter(x=>x.id !== currentId);
+  save(true); closePlayer();
+  toast('棚から外しました');
+};
+
+/* オーバーレイの閉じる */
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick = ()=>{
+  const id = b.dataset.close;
+  if(id==='playOv'){ closePlayer(); return; }
+  $('#'+id).classList.remove('show');
+});
+document.querySelectorAll('.overlay').forEach(ov=>ov.addEventListener('click', e=>{
+  if(e.target !== ov) return;
+  if(ov.id==='playOv'){ closePlayer(); return; }
+  ov.classList.remove('show');
+}));
+document.addEventListener('keydown', e=>{
+  if(e.key !== 'Escape') return;
+  if($('#playOv').classList.contains('show')){ closePlayer(); return; }
+  document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'));
+});
+
+/* ===================== 起動 ===================== */
+library = library.filter(v=>v && VID_RE.test(v.id));   /* 壊れたデータ・注入対策 */
+if(APP_MODE === 'file'){
+  const w = $('#fileWarn');
+  w.innerHTML = '⚠️ <b>ファイルを直接開いています。</b>この開き方だと YouTube が埋め込み再生を拒否します（エラー153）。<br>'
+    + 'デスクトップの <b>「ハウツー棚.command」</b> をダブルクリックして開くと、そのまま再生できます'
+    + '（<code>http://localhost:8776</code> で開きます）。<br>'
+    + '<span style="opacity:.85">※ 棚・メモ・場面メモはこのままでも見られますが、<b>保存先が別あつかい</b>になるので、'
+    + '基本はランチャーから開いてください。</span>';
+  w.style.display = 'block';
+}
+$('#sortSel').value = prefs.sort;
+renderChips(); render(); updateBackupBadge();
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator) window.addEventListener('load', ()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
